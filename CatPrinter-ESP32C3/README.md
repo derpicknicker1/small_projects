@@ -6,8 +6,7 @@ Bindet einen günstigen Bluetooth-Bondrucker („Cat Printer“, 58 mm, 384 Pixe
 
 ## Stand
 
-- Textdruck ist an echter Hardware ausprobiert (ESP32-C3 SuperMini).
-- QR-Code und Icons bauen und sind teilweise per PC-Test geprüft, **auf Papier noch nicht bestätigt**.
+- Text, Icons und QR-Code sind an echter Hardware ausprobiert (ESP32-C3 SuperMini).
 - Bilddruck (`print_image`) fehlt noch.
 
 ## Funktionen

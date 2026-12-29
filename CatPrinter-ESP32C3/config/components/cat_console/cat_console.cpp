@@ -4,27 +4,14 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include "esphome/components/logger/logger.h"
 #include "esphome/core/log.h"
-
-#ifdef USE_LOGGER_UART_SELECTION_USB_SERIAL_JTAG
-#include <driver/usb_serial_jtag.h>
-#else
-#include <driver/uart.h>
-#endif
 
 namespace esphome::cat_console {
 
 static const char *const TAG = "console";
 static constexpr size_t MAX_LINE = 500;
 static constexpr size_t MAX_SEEN = 40;
-
-static int read_serial(uint8_t *buffer, size_t size) {
-#ifdef USE_LOGGER_UART_SELECTION_USB_SERIAL_JTAG
-  return usb_serial_jtag_read_bytes(buffer, size, 0);
-#else
-  return uart_read_bytes(UART_NUM_0, buffer, size, 0);
-#endif
-}
 
 static std::string format_mac(uint64_t a) {
   char out[18];
@@ -91,10 +78,9 @@ void CatConsole::loop() {
     ESP_LOGI(TAG, "Waiting for %s", format_mac(this->address_).c_str());
   }
 
-  uint8_t buffer[64];
-  int len = read_serial(buffer, sizeof(buffer));
-  for (int i = 0; i < len; i++) {
-    char c = static_cast<char>(buffer[i]);
+  uint8_t byte;
+  while (logger::global_logger->console_read(byte)) {
+    char c = static_cast<char>(byte);
     if (c == '\r' || c == '\n') {
       if (!this->line_.empty()) {
         std::string line;

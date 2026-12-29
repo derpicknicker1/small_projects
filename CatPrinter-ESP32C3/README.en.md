@@ -6,8 +6,7 @@ Connects a cheap Bluetooth thermal printer ("cat printer", 58 mm, 384 pixels per
 
 ## Status
 
-- Text printing has been tried on real hardware (ESP32-C3 SuperMini).
-- QR codes and icons compile and are partly covered by PC tests, but are **not yet confirmed on paper**.
+- Text, icons and QR codes have been tried on real hardware (ESP32-C3 SuperMini).
 - Image printing (`print_image`) is not implemented yet.
 
 ## Features
