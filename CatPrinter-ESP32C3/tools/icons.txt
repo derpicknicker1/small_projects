@@ -1,0 +1,14 @@
+home home-outline door door-open door-closed window-open window-closed garage garage-open lock lock-open key
+lightbulb lightbulb-on lightbulb-off power power-plug flash battery battery-low battery-charging solar-power
+thermometer water-percent water fire snowflake radiator fan air-conditioner
+weather-sunny weather-night weather-cloudy weather-partly-cloudy weather-rainy weather-pouring weather-snowy
+weather-fog weather-windy weather-lightning umbrella
+trash-can trash-can-outline recycle leaf delete newspaper package-variant mailbox email bell alert alert-circle
+information check check-circle close close-circle help-circle
+checkbox-blank-outline checkbox-marked-outline checkbox-blank-circle-outline
+star star-outline heart thumb-up emoticon-happy emoticon-sad party-popper gift cake-variant
+calendar clock clock-outline alarm timer-outline map-marker phone
+cart basket food silverware-fork-knife coffee beer bottle-wine pill cat dog paw flower sprout
+washing-machine tumble-dryer dishwasher stove fridge robot-vacuum bed shower toilet
+car bike bus train airplane caravan gas-station wifi bluetooth printer camera music television
+account account-group arrow-right arrow-left arrow-up arrow-down

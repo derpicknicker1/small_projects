@@ -1,0 +1,122 @@
+substitutions:
+  serial: USB_SERIAL_JTAG  # UART0 bei Boards mit CP210x/CH340
+  # Wird per Konsolenbefehl "mac ..." gesetzt und gespeichert
+  printer_mac: "00:00:00:00:00:00"
+
+esphome:
+  name: catprinter
+  friendly_name: Cat Printer
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+logger:
+  level: DEBUG
+  hardware_uart: ${serial}
+
+api:
+  reboot_timeout: 0s  # auch ohne HA nicht neu starten
+  encryption:  # kein fester Schlüssel: Home Assistant vergibt ihn beim Einrichten
+  actions:
+    - action: print_text
+      variables:
+        message: string
+        size: string  # small | medium | large
+        align: string  # left | center | right
+      then:
+        - lambda: |-
+            auto *font = size == "large" ? id(font_large) : size == "small" ? id(font_small) : id(font_medium);
+            id(printer).print_text(message, font, align);
+    - action: print_qr
+      variables:
+        message: string
+        size: string  # small | medium | large
+      then:
+        - lambda: id(printer).print_qr(message, size);
+    - action: feed
+      variables:
+        lines: int  # Pixelzeilen, 8 = 1 mm
+      then:
+        - lambda: id(printer).feed(lines);
+
+ota:
+  - platform: esphome
+    # password: !secret ota_password   # empfohlen beim eigenen Bauen
+
+# Ohne WLAN-Daten: Hotspot "CatPrinter Setup" öffnen und WLAN dort eintragen.
+# Wer selbst baut, kann hier ssid/password per !secret setzen.
+wifi:
+  reboot_timeout: 0s
+  # Manche C3-SuperMini-Boards verbinden nur mit reduzierter Sendeleistung:
+  # output_power: 8.5dB
+  ap:
+    ssid: "CatPrinter Setup"
+    password: "catprinter"
+
+captive_portal:
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+
+ble_client:
+  - mac_address: ${printer_mac}
+    id: printer_ble
+
+cat_printer:
+  id: printer
+  ble_client_id: printer_ble
+  # energy: 0x4000   # dunkler: höher
+
+# Befehle über die serielle Schnittstelle ('help')
+cat_console:
+  printer_id: printer
+  ble_client_id: printer_ble
+  font_small: font_small
+  font_medium: font_medium
+  font_large: font_large
+
+font:
+  - file: "gfonts://Roboto+Mono"
+    id: font_small
+    size: 22
+    glyphsets: [GF_Latin_Core]
+    extras: &icons
+      - file: https://github.com/Templarian/MaterialDesign-Webfont/raw/v7.4.47/fonts/materialdesignicons-webfont.ttf
+        glyphs: !include catprinter_icons.yaml
+  - file: "gfonts://Roboto+Mono"
+    id: font_medium
+    size: 30
+    glyphsets: [GF_Latin_Core]
+    extras: *icons
+  - file: "gfonts://Roboto+Mono@700"
+    id: font_large
+    size: 48
+    glyphsets: [GF_Latin_Core]
+    extras: *icons
+
+binary_sensor:
+  - platform: status
+    name: Status
+  - platform: template
+    name: Drucker verbunden
+    device_class: connectivity
+    lambda: return id(printer).is_ready();
+  - platform: template
+    name: Druckt
+    device_class: running
+    lambda: return id(printer).is_busy();
+
+button:
+  - platform: template
+    name: Testdruck
+    on_press:
+      - lambda: |-
+          id(printer).print_text("Hallo!\nÄÖÜ äöü ß 12,50 €", id(font_medium), "center");
